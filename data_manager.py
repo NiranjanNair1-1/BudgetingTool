@@ -1,6 +1,12 @@
+import json
 from decimal import Decimal, InvalidOperation
 from datetime import date
+from pathlib import Path
 
+SOURCE_FILE = Path(__file__)
+ABSOLUTE_FILE = SOURCE_FILE.resolve()
+FOLDER = ABSOLUTE_FILE.parent
+BUDGET_FOLDER = FOLDER / "budgets"
 CATEGORIES = ["Groceries", "Transport", "Rent", "Leisure", "Other"]
 
 
