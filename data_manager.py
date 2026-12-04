@@ -182,7 +182,9 @@ def save_data(data, month):
 
 # Return the current month as YYYY-MM text.
 def current_month():
-    raise NotImplementedError("current_month")
+    today = date.today()
+    month = today.strftime("%Y-%m")
+    return month
 
 
 # Ask for a valid day in the selected month; Enter keeps the default.
