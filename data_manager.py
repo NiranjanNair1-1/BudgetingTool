@@ -46,6 +46,19 @@ def francs(cents):
     return money_text
 
 
+# Keep asking until the user enters a whole number in the allowed range.
+def read_number(question, minimum, maximum):
+    while True:
+        answer = input(question)
+        try:
+            number = int(answer)
+            if minimum <= number <= maximum:
+                return number
+        except ValueError:
+            pass
+        print(f"Please enter a whole number from {minimum} to {maximum}.")
+
+
 # Ask for a valid month and year, using today's defaults.
 def choose_month():
     today = date.today()
@@ -185,6 +198,14 @@ def current_month():
     today = date.today()
     month = today.strftime("%Y-%m")
     return month
+
+
+# Turn a YYYY-MM key into a readable month and year.
+def month_name(month):
+    first_day_text = month + "-01"
+    first_day = date.fromisoformat(first_day_text)
+    readable_month = first_day.strftime("%B %Y")
+    return readable_month
 
 
 # Ask for a valid day in the selected month; Enter keeps the default.
