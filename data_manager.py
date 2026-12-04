@@ -91,3 +91,21 @@ def monthly_incomes(data, month):
         if when.startswith(month):
             rows.append(income)
     return rows
+
+
+# Ask the user to select one of the five fixed expense categories.
+def choose_category():
+    for number in range(1, len(CATEGORIES) + 1):
+        category = CATEGORIES[number - 1]
+        print(f"{number}  {category}")
+
+    while True:
+        answer = input("Category number: ")
+        try:
+            number = int(answer)
+            if 1 <= number <= len(CATEGORIES):
+                category = CATEGORIES[number - 1]
+                return category
+        except ValueError:
+            pass
+        print(f"Please enter a whole number from 1 to {len(CATEGORIES)}.")
