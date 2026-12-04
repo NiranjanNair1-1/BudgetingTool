@@ -74,3 +74,29 @@ def expense_lines(data, month):
         money = data_manager.francs(amount)
         lines.append(f"{when}: {name} | {category} | {money}")
     return lines
+
+
+def save_pdf(data, month):
+    try:
+        from reportlab.platypus import SimpleDocTemplate, Preformatted
+        from reportlab.lib.styles import getSampleStyleSheet
+    except ImportError:
+        print("Install PDF support: python3 -m pip install reportlab")
+        return
+
+    path = data_manager.report_path(month)
+    title = data_manager.month_name(month)
+    lines = ["BUDGET: " + title, ""]
+    summary = budget_lines(data, month)
+    details = expense_lines(data, month)
+    lines = lines + summary
+    lines = lines + details
+    text = "\n".join(lines)
+
+    styles = getSampleStyleSheet()
+    normal_style = styles["Normal"]
+    content = Preformatted(text, normal_style, maxLineLength=45)
+    document = SimpleDocTemplate(path, title="Budget - " + title)
+    report = [content]
+    document.build(report)
+    print("Saved PDF: " + path)
