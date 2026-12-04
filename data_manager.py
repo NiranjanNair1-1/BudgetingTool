@@ -115,3 +115,45 @@ def choose_category():
         except ValueError:
             pass
         print(f"Please enter a whole number from 1 to {len(CATEGORIES)}.")
+
+
+# Build the selected month's JSON file location.
+def budget_path(month):
+    filename = f"{month}.json"
+    path = BUDGET_FOLDER / filename
+    return path
+
+
+# Load one month's data, or empty starting records when its file does not exist yet.
+def load_data(month):
+    raise NotImplementedError("load_data")
+
+
+# Save one month's data through a temporary file, then replace its JSON file.
+def save_data(data, month):
+    raise NotImplementedError("save_data")
+
+
+# Return the current month as YYYY-MM text.
+def current_month():
+    raise NotImplementedError("current_month")
+
+
+# Ask for a valid day in the selected month; Enter keeps the default.
+def read_day(month, default_day):
+    raise NotImplementedError("read_day")
+
+
+# Return only the selected month's expense records.
+def monthly_expenses(data, month):
+    raise NotImplementedError("monthly_expenses")
+
+
+# List the valid month files available to open.
+def saved_months():
+    raise NotImplementedError("saved_months")
+
+
+# Add this month's expense amounts per category.
+def category_totals(data, month):
+    raise NotImplementedError("category_totals")
