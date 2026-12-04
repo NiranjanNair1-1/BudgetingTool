@@ -189,7 +189,24 @@ def current_month():
 
 # Ask for a valid day in the selected month; Enter keeps the default.
 def read_day(month, default_day):
-    raise NotImplementedError("read_day")
+    while True:
+        first_day_text = month + "-01"
+        first_day = date.fromisoformat(first_day_text)
+        readable_month = first_day.strftime("%B %Y")
+        question = f"Day in {readable_month} [Enter = {default_day}]: "
+        answer = input(question)
+        answer = answer.strip()
+        try:
+            day = default_day
+            if answer != "":
+                day = int(answer)
+            day_text = f"{day:02d}"
+            full_date_text = month + "-" + day_text
+            when = date.fromisoformat(full_date_text)
+            saved_date = when.isoformat()
+            return saved_date
+        except ValueError:
+            print("Please enter a valid day of this month.")
 
 
 # Return only the selected month's expense records.
