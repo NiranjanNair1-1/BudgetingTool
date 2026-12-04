@@ -211,14 +211,40 @@ def read_day(month, default_day):
 
 # Return only the selected month's expense records.
 def monthly_expenses(data, month):
-    raise NotImplementedError("monthly_expenses")
+    rows = []
+    all_expenses = data["expenses"]
+    for expense in all_expenses:
+        saved_date = expense["date"]
+        if saved_date.startswith(month):
+            rows.append(expense)
+    return rows
 
 
 # List the valid month files available to open.
 def saved_months():
-    raise NotImplementedError("saved_months")
+    months = []
+    paths = BUDGET_FOLDER.glob("*.json")
+    for path in paths:
+        if path.is_file():
+            month_stem = path.stem
+            try:
+                first_day_text = month_stem + "-01"
+                date.fromisoformat(first_day_text)
+            except ValueError:
+                continue
+            months.append(month_stem)
+    months = sorted(months)
+    return months
 
 
 # Add this month's expense amounts per category.
 def category_totals(data, month):
-    raise NotImplementedError("category_totals")
+    totals = {}
+    for category in CATEGORIES:
+        totals[category] = 0
+    rows = monthly_expenses(data, month)
+    for expense in rows:
+        category = expense_category(expense)
+        amount = expense["amount"]
+        totals[category] = totals[category] + amount
+    return totals
