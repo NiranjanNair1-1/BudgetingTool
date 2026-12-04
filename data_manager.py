@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from datetime import date
 
 
 # Read a valid CHF amount and return it as whole cents.
@@ -35,3 +36,37 @@ def francs(cents):
     amount = amount / 100
     money_text = f"CHF {amount:,.2f}"
     return money_text
+
+
+# Ask for a valid month and year, using today's defaults.
+def choose_month():
+    today = date.today()
+    default_month = today.month
+    default_year = today.year
+    while True:
+        month_prompt = f"Month number (1-12) [Enter = {default_month}]: "
+        number = input(month_prompt)
+        number = number.strip()
+        if number == "":
+            number = str(default_month)
+        try:
+            month_number = int(number)
+            if 1 <= month_number <= 12:
+                break
+        except ValueError:
+            pass
+        print("Please enter a month number from 1 to 12, such as 4 for April.")
+
+    while True:
+        year_prompt = f"Year [Enter = {default_year}]: "
+        year = input(year_prompt)
+        year = year.strip()
+        if year == "":
+            year = str(default_year)
+        try:
+            year_number = int(year)
+            selected_date = date(year_number, month_number, 1)
+            selected_month = selected_date.strftime("%Y-%m")
+            return selected_month
+        except ValueError:
+            print("Please enter a year from 1 to 9999.")
