@@ -1,6 +1,8 @@
 from decimal import Decimal, InvalidOperation
 from datetime import date
 
+CATEGORIES = ["Groceries", "Transport", "Rent", "Leisure", "Other"]
+
 
 # Read a valid CHF amount and return it as whole cents.
 def read_money(question):
@@ -70,3 +72,11 @@ def choose_month():
             return selected_month
         except ValueError:
             print("Please enter a year from 1 to 9999.")
+
+
+# Return a record's category, including Other for old uncategorised records.
+def expense_category(expense):
+    category = expense.get("category", "Other")
+    if category not in CATEGORIES:
+        category = "Other"
+    return category
