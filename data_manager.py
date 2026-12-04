@@ -126,7 +126,48 @@ def budget_path(month):
 
 # Load one month's data, or empty starting records when its file does not exist yet.
 def load_data(month):
-    raise NotImplementedError("load_data")
+    path = budget_path(month)
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    else:
+        data = {
+            "plans": {},
+            "expenses": [],
+            "incomes": [],
+            "next_id": 1,
+        }
+    if "incomes" not in data:
+        data["incomes"] = []
+    plans = data["plans"]
+    if month not in plans:
+        plans[month] = {}
+    plan = plans[month]
+    if "category_budgets" not in plan:
+        plan["category_budgets"] = {}
+    if "savings_goal" not in plan:
+        plan["savings_goal"] = 0
+    if "savings_saved" not in plan:
+        plan["savings_saved"] = 0
+    if "savings_name" not in plan:
+        plan["savings_name"] = "Savings"
+
+    for expense in data["expenses"]:
+        if "category" not in expense or expense["category"] not in CATEGORIES:
+            expense["category"] = "Other"
+            expense["category_review"] = True
+
+    next_number = data["next_id"]
+    records = data["expenses"] + data["incomes"]
+    for record in records:
+        if "id" in record and record["id"] >= next_number:
+            next_number = record["id"] + 1
+    for record in records:
+        if "id" not in record:
+            record["id"] = next_number
+            next_number = next_number + 1
+    data["next_id"] = next_number
+    return data
 
 
 # Save one month's data through a temporary file, then replace its JSON file.
