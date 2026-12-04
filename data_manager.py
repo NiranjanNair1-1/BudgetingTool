@@ -172,7 +172,12 @@ def load_data(month):
 
 # Save one month's data through a temporary file, then replace its JSON file.
 def save_data(data, month):
-    raise NotImplementedError("save_data")
+    BUDGET_FOLDER.mkdir(exist_ok=True)
+    path = budget_path(month)
+    temporary = path.with_suffix(".tmp")
+    with open(temporary, "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=2)
+    temporary.replace(path)
 
 
 # Return the current month as YYYY-MM text.
