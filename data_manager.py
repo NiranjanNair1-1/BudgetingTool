@@ -80,3 +80,14 @@ def expense_category(expense):
     if category not in CATEGORIES:
         category = "Other"
     return category
+
+
+# Return only the selected month's recorded income payments.
+def monthly_incomes(data, month):
+    rows = []
+    incomes = data["incomes"]
+    for income in incomes:
+        when = income["date"]
+        if when.startswith(month):
+            rows.append(income)
+    return rows
