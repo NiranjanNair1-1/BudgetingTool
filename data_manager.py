@@ -137,3 +137,23 @@ def read_income(month, income_id, default_day):
         "date": when,
     }
     return income
+
+
+# Collect and return one expense dictionary.
+def read_expense(month, expense_id, default_day):
+    description = input("What did you pay for? ")
+    description = description.strip()
+    while description == "":
+        description = input("Please give it a name: ")
+        description = description.strip()
+    amount = read_money("How much (CHF)? ")
+    category = choose_category()
+    when = read_day(month, default_day)
+    expense = {
+        "id": expense_id,
+        "date": when,
+        "description": description,
+        "category": category,
+        "amount": amount,
+    }
+    return expense
