@@ -36,4 +36,11 @@ def set_savings_goal(data, month):
     plan["savings_name"] = name
     plan["savings_goal"] = goal
     print("Savings goal saved for this month.")
-    
+
+
+# Record the total actually set aside, rather than assuming all balance is saved.
+def update_savings(data, month):
+    plan = data["plans"][month]
+    amount = data_manager.read_money("Total currently set aside (CHF, not an extra payment): ")
+    plan["savings_saved"] = amount
+    print("Savings updated. This does not add an expense or change your balance.")
