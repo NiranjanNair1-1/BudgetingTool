@@ -355,3 +355,15 @@ def category_totals(data, month):
         amount = expense["amount"]
         totals[category] = totals[category] + amount
     return totals
+
+
+# Provide an expense date for sorting.
+def expense_date(expense):
+    saved_date = expense["date"]
+    return saved_date
+
+
+# Provide an expense amount for sorting.
+def expense_amount(expense):
+    amount = expense["amount"]
+    return amount
