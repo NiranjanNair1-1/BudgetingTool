@@ -157,3 +157,24 @@ def read_expense(month, expense_id, default_day):
         "amount": amount,
     }
     return expense
+
+
+# Collect an expense, add it with a unique ID, and save it.
+def add_expense(data, month):
+    day = 1
+    this_month = current_month()
+    if month == this_month:
+        today = date.today()
+        day = today.day
+    expense_id = data["next_id"]
+    expense = read_expense(month, expense_id, day)
+    all_expenses = data["expenses"]
+    all_expenses.append(expense)
+    next_number = expense_id + 1
+    data["next_id"] = next_number
+    save_data(data, month)
+    description = expense["description"]
+    amount = expense["amount"]
+    amount_text = francs(amount)
+    message = f"\nSaved #{expense_id}: {description} - {amount_text}"
+    print(message)
