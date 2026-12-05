@@ -23,4 +23,17 @@ def set_category_budget(data, month):
     budgets[category] = amount
     money = data_manager.francs(amount)
     print(f"{category} budget saved: {money}")
+
+
+# Set a personal goal for this month; zero turns the target off.
+def set_savings_goal(data, month):
+    plan = data["plans"][month]
+    name = input("Goal name, e.g. Laptop (Enter keeps the current name): ")
+    name = name.strip()
+    if name == "":
+        name = plan["savings_name"]
+    goal = data_manager.read_money("Monthly savings target amount (CHF, 0 = no target): ")
+    plan["savings_name"] = name
+    plan["savings_goal"] = goal
+    print("Savings goal saved for this month.")
     
