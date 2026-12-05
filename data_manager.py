@@ -109,3 +109,31 @@ def choose_category():
         except ValueError:
             pass
         print(f"Please enter a whole number from 1 to {len(CATEGORIES)}.")
+
+
+# Collect an income dictionary, rejecting dates that have not happened yet.
+def read_income(month, income_id, default_day):
+    this_month = current_month()
+    if month > this_month:
+        print("Choose this month or an earlier month to record received income.")
+        return
+    source = input("Income source (job, family, scholarship): ")
+    source = source.strip()
+    while source == "":
+        source = input("Please enter the income source: ")
+        source = source.strip()
+    amount = read_money("Amount received (CHF): ")
+    today = date.today()
+    while True:
+        when = read_day(month, default_day)
+        received_date = date.fromisoformat(when)
+        if received_date <= today:
+            break
+        print("Use the day the payment arrived, not a future date.")
+    income = {
+        "id": income_id,
+        "source": source,
+        "amount": amount,
+        "date": when,
+    }
+    return income
