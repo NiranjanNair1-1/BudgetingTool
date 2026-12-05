@@ -1,3 +1,43 @@
+import data_manager
+
+
+# Prepare the selected month's income, spending, categories and savings.
+def budget_lines(data, month):
+    received = data_manager.total_received(data, month)
+    spent = data_manager.total_spent(data, month)
+    remaining = received - spent
+    lines = [
+        "Income received: " + data_manager.francs(received),
+        "Total spent: " + data_manager.francs(spent),
+        "Remaining balance: " + data_manager.francs(remaining),
+        "",
+        "SPENDING BY CATEGORY",
+    ]
+    totals = data_manager.category_totals(data, month)
+    plan = data["plans"][month]
+    budgets = plan["category_budgets"]
+    for category in data_manager.CATEGORIES:
+        amount = totals[category]
+        lines.append(category + " spent: " + data_manager.francs(amount))
+        if category in budgets:
+            budget = budgets[category]
+            left = budget - amount
+            lines.append("  Budget: " + data_manager.francs(budget))
+            lines.append("  Budget left: " + data_manager.francs(left))
+        else:
+            lines.append("  Budget: Not set")
+    rows = data_manager.monthly_expenses(data, month)
+    review_count = 0
+    for expense in rows:
+        if expense.get("category_review", False):
+            review_count = review_count + 1
+    if review_count > 0:
+        lines.append(f"{review_count} old expense(s) are in Other and need category review.")
+    lines = lines + savings_lines(data, month)
+    lines = lines + warning_lines(data, month)
+    return lines
+
+
 # Show the personal monthly goal and the user's recorded savings progress.
 def savings_lines(data, month):
     plan = data["plans"][month]
@@ -48,3 +88,133 @@ def warning_lines(data, month):
         lines.append("WARNING: Recorded savings exceed the remaining balance.")
     return lines
 
+
+# Prepare a common display record for every income and expense in this month.
+def monthly_transactions(data, month):
+    rows = []
+    expenses = data_manager.monthly_expenses(data, month)
+    for expense in expenses:
+        row = {
+            "id": expense["id"],
+            "date": expense["date"],
+            "description": expense["description"],
+            "amount": expense["amount"],
+            "type": "Expense",
+            "category": data_manager.expense_category(expense),
+            "category_review": expense.get("category_review", False),
+        }
+        rows.append(row)
+    incomes = data_manager.monthly_incomes(data, month)
+    for income in incomes:
+        row = {
+            "id": income["id"],
+            "date": income["date"],
+            "description": income["source"],
+            "amount": income["amount"],
+            "type": "Income",
+            "category": "",
+            "category_review": False,
+        }
+        rows.append(row)
+    return rows
+
+
+# Sort the display records by date and return readable transaction lines.
+def transaction_lines(rows, newest=False):
+    rows = sorted(rows, key=data_manager.expense_date, reverse=newest)
+    lines = []
+    if len(rows) == 0:
+        lines.append("No transactions to show.")
+    for row in rows:
+        number = row["id"]
+        when = row["date"]
+        kind = row["type"]
+        name = row["description"]
+        money = data_manager.francs(row["amount"])
+        lines.append(f"{when} | {kind} #{number} | {money}")
+        detail = "  " + name
+        if kind == "Expense":
+            detail = detail + " | " + row["category"]
+        lines.append(detail)
+        if row["category_review"]:
+            lines.append("  Old category: please edit this expense.")
+    return lines
+
+
+# Ask for a date order and print the given transaction records.
+def print_transactions(rows):
+    newest = False
+    if len(rows) > 0:
+        print("1  Oldest first")
+        print("2  Newest first")
+        order = data_manager.read_number("Date order: ", 1, 2)
+        if order == 2:
+            newest = True
+    lines = transaction_lines(rows, newest)
+    for line in lines:
+        print(line)
+
+
+# Display income and expenses together for the selected month.
+def show_transactions(data, month):
+    rows = monthly_transactions(data, month)
+    print_transactions(rows)
+
+
+# Keep only expenses, only income or expenses from one chosen category.
+def filter_transactions(data, month):
+    print("1  Only expenses")
+    print("2  Only income")
+    print("3  Expenses in one category")
+    choice = data_manager.read_number("Filter: ", 1, 3)
+    category = ""
+    if choice == 3:
+        category = data_manager.choose_category()
+    rows = monthly_transactions(data, month)
+    matches = []
+    for row in rows:
+        if choice == 1 and row["type"] == "Expense":
+            matches.append(row)
+        elif choice == 2 and row["type"] == "Income":
+            matches.append(row)
+        elif choice == 3 and row["type"] == "Expense":
+            if row["category"] == category:
+                matches.append(row)
+    print_transactions(matches)
+
+
+# Print the prepared budget summary.
+def show_budget(data, month):
+    lines = budget_lines(data, month)
+    for line in lines:
+        print(line)
+
+
+# Write the dashboard and every income and expense to this month's PDF.
+def save_pdf(data, month):
+    try:
+        from reportlab.platypus import SimpleDocTemplate, Preformatted
+        from reportlab.lib.styles import getSampleStyleSheet
+    except ImportError:
+        print("Install PDF support: python -m pip install reportlab (Windows)")
+        print("On Mac: python3 -m pip install reportlab")
+        return
+
+    path = data_manager.report_path(month)
+    title = data_manager.month_name(month)
+    lines = ["BUDGET: " + title, ""]
+    summary = budget_lines(data, month)
+    rows = monthly_transactions(data, month)
+    details = ["", "ALL TRANSACTIONS (oldest first)"]
+    details = details + transaction_lines(rows)
+    lines = lines + summary
+    lines = lines + details
+    text = "\n".join(lines)
+
+    styles = getSampleStyleSheet()
+    normal_style = styles["Normal"]
+    content = Preformatted(text, normal_style, maxLineLength=45, splitChars=" ")
+    document = SimpleDocTemplate(path, title="Budget - " + title)
+    report = [content]
+    document.build(report)
+    print("Saved PDF: " + path)

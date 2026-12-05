@@ -4,3 +4,6 @@ test_budget.json
 budgets/
 venv/
 .env
+.venv/
+report-*.pdf
+.DS_Store
