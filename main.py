@@ -122,6 +122,10 @@ def main():
             reports.filter_transactions(data, month)
         elif choice == "14":
             update_savings(data, month)
+        elif choice == "15":
+            reports.save_csv(data, month)
+        elif choice == "16":
+            reports.show_income_sources(data, month)
         else:
             print("Please choose a number from the menu.")
 
