@@ -178,3 +178,23 @@ def add_expense(data, month):
     amount_text = francs(amount)
     message = f"\nSaved #{expense_id}: {description} - {amount_text}"
     print(message)
+
+
+# Add a received payment with a permanent ID and save the month.
+def add_income(data, month):
+    day = 1
+    if month == current_month():
+        day = date.today().day
+    income_id = data["next_id"]
+    income = read_income(month, income_id, day)
+    if income == None:
+        return
+    incomes = data["incomes"]
+    incomes.append(income)
+    data["next_id"] = income_id + 1
+    save_data(data, month)
+    source = income["source"]
+    amount = income["amount"]
+    when = income["date"]
+    money = francs(amount)
+    print(f"Saved income: {source} - {money} on {when}")
