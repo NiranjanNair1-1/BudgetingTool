@@ -165,3 +165,92 @@ def category_totals(data, month):
         amount = expense["amount"]
         totals[category] = totals[category] + amount
     return totals
+
+
+# Collect an income dictionary, rejecting dates that have not happened yet.
+def read_income(month, income_id, default_day):
+    this_month = current_month()
+    if month > this_month:
+        print("Choose this month or an earlier month to record received income.")
+        return
+    source = input("Income source (job, family, scholarship): ")
+    source = source.strip()
+    while source == "":
+        source = input("Please enter the income source: ")
+        source = source.strip()
+    amount = read_money("Amount received (CHF): ")
+    today = date.today()
+    while True:
+        when = read_day(month, default_day)
+        received_date = date.fromisoformat(when)
+        if received_date <= today:
+            break
+        print("Use the day the payment arrived, not a future date.")
+    income = {
+        "id": income_id,
+        "source": source,
+        "amount": amount,
+        "date": when,
+    }
+    return income
+
+
+# Collect and return one expense dictionary.
+def read_expense(month, expense_id, default_day):
+    description = input("What did you pay for? ")
+    description = description.strip()
+    while description == "":
+        description = input("Please give it a name: ")
+        description = description.strip()
+    amount = read_money("How much (CHF)? ")
+    category = choose_category()
+    when = read_day(month, default_day)
+    expense = {
+        "id": expense_id,
+        "date": when,
+        "description": description,
+        "category": category,
+        "amount": amount,
+    }
+    return expense
+
+
+# Collect an expense, add it with a unique ID, and save it.
+def add_expense(data, month):
+    day = 1
+    this_month = current_month()
+    if month == this_month:
+        today = date.today()
+        day = today.day
+    expense_id = data["next_id"]
+    expense = read_expense(month, expense_id, day)
+    all_expenses = data["expenses"]
+    all_expenses.append(expense)
+    next_number = expense_id + 1
+    data["next_id"] = next_number
+    save_data(data, month)
+    description = expense["description"]
+    amount = expense["amount"]
+    amount_text = francs(amount)
+    message = f"\nSaved #{expense_id}: {description} - {amount_text}"
+    print(message)
+
+
+# Add a received payment with a permanent ID and save the month.
+def add_income(data, month):
+    day = 1
+    if month == current_month():
+        day = date.today().day
+    income_id = data["next_id"]
+    income = read_income(month, income_id, day)
+    if income == None:
+        return
+    incomes = data["incomes"]
+    incomes.append(income)
+    data["next_id"] = income_id + 1
+    save_data(data, month)
+    source = income["source"]
+    amount = income["amount"]
+    when = income["date"]
+    money = francs(amount)
+    print(f"Saved income: {source} - {money} on {when}")
