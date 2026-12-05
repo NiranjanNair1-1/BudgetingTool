@@ -243,3 +243,22 @@ def income_source_totals(data, month):
         amount = income["amount"]
         totals[source] = totals[source] + amount
     return totals
+
+
+
+    def income_source_lines(data, month):
+    title = data_manager.month_name(month)
+    lines = ["INCOME BY SOURCE | " + title]
+    totals = income_source_totals(data, month)
+    if len(totals) == 0:
+        lines.append("No income recorded for this month.")
+        return lines
+    total = data_manager.total_received(data, month)
+    for source in sorted(totals):
+        amount = totals[source]
+        lines.append(source + ": " + data_manager.francs(amount))
+        if total > 0:
+            share = amount * 100 // total
+            lines.append(f"  Share of income: {share}% (rounded down)")
+    lines.append("TOTAL INCOME: " + data_manager.francs(total))
+    return lines
