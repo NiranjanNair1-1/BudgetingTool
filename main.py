@@ -129,4 +129,14 @@ def main():
             for warning in warnings:
                 print(warning)
         input("\nPress Enter for the menu...")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nClosed Pocket Budget. Completed actions were saved.")
+    except (OSError, data_manager.json.JSONDecodeError) as error:
+        print("Could not read or save the budget file:", error)
+    except (KeyError, TypeError, ValueError) as error:
+        print("The saved budget has missing or invalid fields:", error)
         
