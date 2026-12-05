@@ -269,3 +269,20 @@ def income_source_totals(data, month):
     lines = income_source_lines(data, month)
     for line in lines:
         print(line)
+
+
+
+        def csv_transaction_rows(data, month):
+    rows = monthly_transactions(data, month)
+    rows = sorted(rows, key=data_manager.expense_date)
+    result = []
+    for row in rows:
+        description = row["description"]
+        if description.lstrip().startswith(("=", "+", "-", "@")):
+            description = "'" + description
+        cents = row["amount"]
+        whole = cents // 100
+        fraction = cents % 100
+        amount = f"{whole}.{fraction:02d}"
+        result.append([row["date"], row["type"], row["id"], description, row["category"], amount])
+    return result
