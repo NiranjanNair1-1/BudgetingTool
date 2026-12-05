@@ -70,3 +70,52 @@ def find_expense(data, month):
 def find_income(data, month):
     rows = data_manager.monthly_incomes(data, month)
     return find_record(rows, data["next_id"])
+
+
+# Replace a record's details while keeping its ID.
+def edit_expense(data, month):
+    view_expenses(data, month)
+    expense = find_expense(data, month)
+    if expense == None:
+        return
+    when = expense["date"]
+    day_text = when[-2:]
+    day = int(day_text)
+    number = expense["id"]
+    replacement = data_manager.read_expense(month, number, day)
+    expense["description"] = replacement["description"]
+    expense["amount"] = replacement["amount"]
+    expense["date"] = replacement["date"]
+    expense["category"] = replacement["category"]
+    if "category_review" in expense:
+        del expense["category_review"]
+    print("Expense updated.")
+
+
+# Replace an income payment's details while keeping its permanent ID.
+def edit_income(data, month):
+    rows = data_manager.monthly_incomes(data, month)
+    show_incomes(rows)
+    income = find_income(data, month)
+    if income == None:
+        return
+    day_text = income["date"][-2:]
+    day = int(day_text)
+    replacement = data_manager.read_income(month, income["id"], day)
+    if replacement == None:
+        return
+    income["source"] = replacement["source"]
+    income["amount"] = replacement["amount"]
+    income["date"] = replacement["date"]
+    print("Income updated.")
+
+
+# Let the user edit either an expense or an income payment.
+def edit_transaction(data, month):
+    print("1  Expense")
+    print("2  Income")
+    choice = data_manager.read_number("Entry type: ", 1, 2)
+    if choice == 1:
+        edit_expense(data, month)
+    else:
+        edit_income(data, month)
