@@ -74,4 +74,59 @@ def show_menu(data, month):
     print("13 Filter transactions")
     print("14 Update amount saved")
     print("0  Exit")
-    
+
+
+# Run a selected action, save the budget and repeat until Exit.
+def main():
+    month = choose_file()
+    data = data_manager.load_data(month)
+    data_manager.save_data(data, month)
+
+    while True:
+        show_menu(data, month)
+        choice = input("Your choice: ")
+        choice = choice.strip()
+
+        if choice == "0":
+            print("Goodbye. Your changes are saved.")
+            break
+        elif choice == "1":
+            data_manager.add_expense(data, month)
+        elif choice == "2":
+            reports.show_transactions(data, month)
+        elif choice == "3":
+            matches = data_manager.search_expenses(data, month)
+            expenses.show_expenses(matches)
+        elif choice == "4":
+            expenses.sort_expenses(data, month)
+        elif choice == "5":
+            expenses.edit_transaction(data, month)
+        elif choice == "6":
+            expenses.delete_transaction(data, month)
+        elif choice == "7":
+            reports.show_budget(data, month)
+        elif choice == "8":
+            reports.save_pdf(data, month)
+        elif choice == "9":
+            set_category_budget(data, month)
+        elif choice == "10":
+            set_savings_goal(data, month)
+        elif choice == "11":
+            month = choose_file()
+            data = data_manager.load_data(month)
+        elif choice == "12":
+            data_manager.add_income(data, month)
+        elif choice == "13":
+            reports.filter_transactions(data, month)
+        elif choice == "14":
+            update_savings(data, month)
+        else:
+            print("Please choose a number from the menu.")
+
+        data_manager.save_data(data, month)
+        if choice in ["1", "5", "6", "9", "10", "12", "14"]:
+            warnings = reports.warning_lines(data, month)
+            for warning in warnings:
+                print(warning)
+        input("\nPress Enter for the menu...")
+        
