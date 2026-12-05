@@ -117,6 +117,62 @@ def choose_category():
         print(f"Please enter a whole number from 1 to {len(CATEGORIES)}.")
 
 
+# Keep asking until the user enters a whole number in the allowed range.
+def read_number(question, minimum, maximum):
+    while True:
+        answer = input(question)
+        try:
+            number = int(answer)
+            if minimum <= number <= maximum:
+                return number
+        except ValueError:
+            pass
+        print(f"Please enter a whole number from {minimum} to {maximum}.")
+
+
+# Turn a YYYY-MM key into a readable month and year.
+def month_name(month):
+    first_day_text = month + "-01"
+    first_day = date.fromisoformat(first_day_text)
+    readable_month = first_day.strftime("%B %Y")
+    return readable_month
+
+
+# Build the selected month's JSON file location.
+def budget_path(month):
+    filename = f"{month}.json"
+    path = BUDGET_FOLDER / filename
+    return path
+
+
+# List the valid month files available to open.
+def saved_months():
+    months = []
+    paths = BUDGET_FOLDER.glob("*.json")
+    for path in paths:
+        if path.is_file():
+            month = path.stem
+            try:
+                month_name(month)
+            except ValueError:
+                continue
+            months.append(month)
+    months = sorted(months)
+    return months
+
+# Add spending separately for each of the five categories.
+def category_totals(data, month):
+    totals = {}
+    for category in CATEGORIES:
+        totals[category] = 0
+    rows = monthly_expenses(data, month)
+    for expense in rows:
+        category = expense_category(expense)
+        amount = expense["amount"]
+        totals[category] = totals[category] + amount
+    return totals
+
+
 # Collect an income dictionary, rejecting dates that have not happened yet.
 def read_income(month, income_id, default_day):
     this_month = current_month()
