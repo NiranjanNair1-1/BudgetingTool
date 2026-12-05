@@ -230,3 +230,16 @@ def amount_change(current, previous):
     if difference < 0:
         return "Down by " + data_manager.francs(-difference)
     return "No change"
+
+
+
+def income_source_totals(data, month):
+    totals = {}
+    incomes = data_manager.monthly_incomes(data, month)
+    for income in incomes:
+        source = income["source"].strip().lower()
+        if source not in totals:
+            totals[source] = 0
+        amount = income["amount"]
+        totals[source] = totals[source] + amount
+    return totals
