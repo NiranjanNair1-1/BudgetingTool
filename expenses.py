@@ -45,3 +45,28 @@ def sort_expenses(data, month):
     rows = sorted(rows, key=data_manager.expense_amount, reverse=True)
     show_expenses(rows)
 
+
+# Find an ID in the displayed records; zero cancels the selection.
+def find_record(rows, next_id):
+    if len(rows) == 0:
+        return None
+    number = data_manager.read_number("Entry ID (0 to cancel): ", 0, next_id - 1)
+    if number == 0:
+        return None
+    for record in rows:
+        if record["id"] == number:
+            return record
+    print("That ID was not found in this month.")
+    return None
+
+
+# Find an expense in the selected month.
+def find_expense(data, month):
+    rows = data_manager.monthly_expenses(data, month)
+    return find_record(rows, data["next_id"])
+
+
+# Find an income payment in the selected month.
+def find_income(data, month):
+    rows = data_manager.monthly_incomes(data, month)
+    return find_record(rows, data["next_id"])
