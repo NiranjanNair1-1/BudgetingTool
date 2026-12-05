@@ -262,3 +262,10 @@ def income_source_totals(data, month):
             lines.append(f"  Share of income: {share}% (rounded down)")
     lines.append("TOTAL INCOME: " + data_manager.francs(total))
     return lines
+
+
+
+    def show_income_sources(data, month):
+    lines = income_source_lines(data, month)
+    for line in lines:
+        print(line)
