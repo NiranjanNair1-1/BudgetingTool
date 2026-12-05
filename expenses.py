@@ -92,6 +92,21 @@ def edit_expense(data, month):
     print("Expense updated.")
 
 
+# Remove a found expense after confirmation.
+def delete_expense(data, month):
+    view_expenses(data, month)
+    expense = find_expense(data, month)
+    if expense == None:
+        return
+    answer = input("Type y to delete, or press Enter to cancel: ")
+    if answer != "y":
+        print("Deletion cancelled.")
+        return
+    rows = data["expenses"]
+    rows.remove(expense)
+    print("Expense deleted.")
+
+
 # Replace an income payment's details while keeping its permanent ID.
 def edit_income(data, month):
     rows = data_manager.monthly_incomes(data, month)
@@ -110,6 +125,21 @@ def edit_income(data, month):
     print("Income updated.")
 
 
+# Remove a received payment only after the user confirms.
+def delete_income(data, month):
+    rows = data_manager.monthly_incomes(data, month)
+    show_incomes(rows)
+    income = find_income(data, month)
+    if income == None:
+        return
+    answer = input("Type y to delete, or press Enter to cancel: ")
+    if answer != "y":
+        print("Deletion cancelled.")
+        return
+    data["incomes"].remove(income)
+    print("Income deleted.")
+
+
 # Let the user edit either an expense or an income payment.
 def edit_transaction(data, month):
     print("1  Expense")
@@ -119,3 +149,14 @@ def edit_transaction(data, month):
         edit_expense(data, month)
     else:
         edit_income(data, month)
+
+
+# Let the user delete either an expense or an income payment.
+def delete_transaction(data, month):
+    print("1  Expense")
+    print("2  Income")
+    choice = data_manager.read_number("Entry type: ", 1, 2)
+    if choice == 1:
+        delete_expense(data, month)
+    else:
+        delete_income(data, month)
