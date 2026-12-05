@@ -1,3 +1,5 @@
+import csv
+
 import data_manager
 
 
@@ -218,3 +220,13 @@ def save_pdf(data, month):
     report = [content]
     document.build(report)
     print("Saved PDF: " + path)
+
+
+
+def amount_change(current, previous):
+    difference = current - previous
+    if difference > 0:
+        return "Up by " + data_manager.francs(difference)
+    if difference < 0:
+        return "Down by " + data_manager.francs(-difference)
+    return "No change"
