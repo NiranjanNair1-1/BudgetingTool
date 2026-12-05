@@ -1,5 +1,33 @@
 # Budgeting Tool - Budgeting App for University Students (Console)
 
+## Run the app
+
+Install Python 3, then open this repository folder in VS Code and open **Terminal > New Terminal**.
+
+On Windows:
+
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+On macOS:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Choose a month number (1–12) and a year. Use the numbered menu to record income and expenses, edit or delete entries, view or filter transactions, set category budgets and savings goals, or export a PDF. All amounts are in CHF; dates belong to the selected month.
+
+Income is recorded payment by payment with a source, date and amount. The balance is recorded income minus expenses; it is not based on a yearly income estimate. Savings progress is the amount the user records as set aside, and does not subtract from the balance a second time. Category warnings appear when spending is greater than a set budget.
+
+Each month is saved automatically in `budgets/YYYY-MM.json` beside the code. PDFs are saved as `report-YYYY-MM.pdf`. These personal files are kept out of Git. Old expenses without one of the five categories are placed in Other and marked for review.
+
+`main.py` runs the menu, `data_manager.py` handles input and saved data, `expenses.py` handles viewing, editing and deleting entries, and `reports.py` prepares summaries, transaction lists and PDFs.
+
 
 ## Analysis
 
@@ -69,6 +97,8 @@ Mia wants a simple way to keep an eyer on her money. Using the budgeting app, sh
 - editing and deleting existing entries
 - a monthly summary showing a total income, total expense and remaining balance
 - a breakdown of spending by category for selected month
+- monthly budgets for each category, with warnings when exceeded
+- a personal monthly savings goal and recorded progress
 - saving data to local file and loading it when app starts
 - input validation - no negative amounts, valid dates, valid categories
   
@@ -81,7 +111,7 @@ Mia wants a simple way to keep an eyer on her money. Using the budgeting app, sh
 - shared or group budgets for example with flatmates
 - multiple currencies (all amounts are in one currency)
 - Automatic reminders or notifications
-- saving goals, investment tracking, loans or tax calculations
+- investment tracking, loans or tax calculations
 - predictions or automated financial advise
 
 These boundaries help keep the project achievable within th ecourse timeframe while sttill addressing the core need identified in SECTION 1.
