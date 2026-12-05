@@ -286,3 +286,23 @@ def income_source_totals(data, month):
         amount = f"{whole}.{fraction:02d}"
         result.append([row["date"], row["type"], row["id"], description, row["category"], amount])
     return result
+
+
+
+def save_csv(data, month):
+    rows = csv_transaction_rows(data, month)
+    if len(rows) == 0:
+        print("No transactions to export for this month.")
+        return
+    filename = "transactions-" + month + ".csv"
+    path = data_manager.FOLDER / filename
+    try:
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            writer.writerow(["Date", "Type", "ID", "Description / Source", "Category", "Amount (CHF)"])
+            writer.writerows(rows)
+    except OSError as error:
+        print("Could not save CSV:", error)
+        return
+    print(f"Exported {len(rows)} transactions.")
+    print("Saved CSV: " + str(path))
