@@ -358,3 +358,17 @@ def weekly_report_lines(data, month):
     lines.append("Expenses: " + data_manager.francs(expenses))
     lines.append("Remaining balance: " + data_manager.francs(income - expenses))
     return lines
+
+
+
+def previous_month(month):
+    year = int(month[:4])
+    number = int(month[5:])
+    if number == 1:
+        if year == 1:
+            return None
+        year = year - 1
+        number = 12
+    else:
+        number = number - 1
+    return f"{year:04d}-{number:02d}"
