@@ -372,3 +372,50 @@ def previous_month(month):
     else:
         number = number - 1
     return f"{year:04d}-{number:02d}"
+
+
+def comparison_lines(data, month):
+    previous = previous_month(month)
+    lines = ["MONTH COMPARISON | " + data_manager.month_name(month)]
+    if previous == None:
+        lines.append("There is no earlier month before January 0001.")
+        return lines
+    label = data_manager.month_name(previous)
+    path = data_manager.budget_path(previous)
+    if not path.exists():
+        lines.append("No saved data for " + label + ".")
+        return lines
+    try:
+        old_data = data_manager.load_data(previous)
+        old_income = data_manager.total_received(old_data, previous)
+        old_expenses = data_manager.total_spent(old_data, previous)
+        old_categories = data_manager.category_totals(old_data, previous)
+    except (OSError, ValueError, KeyError, TypeError):
+        lines.append("Could not read the saved data for " + label + ".")
+        return lines
+    lines.append("Previous month: " + label)
+    lines.append("Uses recorded totals; a month may still be incomplete.")
+    income = data_manager.total_received(data, month)
+    expenses = data_manager.total_spent(data, month)
+    categories = data_manager.category_totals(data, month)
+    lines.append("INCOME")
+    lines.append("  Previous: " + data_manager.francs(old_income))
+    lines.append("  Selected: " + data_manager.francs(income))
+    lines.append("  " + amount_change(income, old_income))
+    lines.append("EXPENSES")
+    lines.append("  Previous: " + data_manager.francs(old_expenses))
+    lines.append("  Selected: " + data_manager.francs(expenses))
+    lines.append("  " + amount_change(expenses, old_expenses))
+    old_balance = old_income - old_expenses
+    balance = income - expenses
+    lines.append("BALANCE")
+    lines.append("  Previous: " + data_manager.francs(old_balance))
+    lines.append("  Selected: " + data_manager.francs(balance))
+    lines.append("  " + amount_change(balance, old_balance))
+    lines.append("SPENDING BY CATEGORY")
+    for category in data_manager.CATEGORIES:
+        before = old_categories[category]
+        now = categories[category]
+        lines.append(category + ": " + data_manager.francs(before) + " -> " + data_manager.francs(now))
+        lines.append("  " + amount_change(now, before))
+    return lines
