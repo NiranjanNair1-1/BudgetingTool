@@ -73,6 +73,8 @@ def show_menu(data, month):
     print("12 Add income")
     print("13 Filter transactions")
     print("14 Update amount saved")
+    print("15 Export transactions to CSV (Excel)")
+    print("16 Income by source")
     print("0  Exit")
 
 
@@ -120,6 +122,10 @@ def main():
             reports.filter_transactions(data, month)
         elif choice == "14":
             update_savings(data, month)
+        elif choice == "15":
+            reports.save_csv(data, month)
+        elif choice == "16":
+            reports.show_income_sources(data, month)
         else:
             print("Please choose a number from the menu.")
 

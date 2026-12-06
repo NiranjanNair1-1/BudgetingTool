@@ -1,3 +1,5 @@
+import csv
+
 import data_manager
 
 
@@ -218,3 +220,89 @@ def save_pdf(data, month):
     report = [content]
     document.build(report)
     print("Saved PDF: " + path)
+
+
+
+def amount_change(current, previous):
+    difference = current - previous
+    if difference > 0:
+        return "Up by " + data_manager.francs(difference)
+    if difference < 0:
+        return "Down by " + data_manager.francs(-difference)
+    return "No change"
+
+
+
+def income_source_totals(data, month):
+    totals = {}
+    incomes = data_manager.monthly_incomes(data, month)
+    for income in incomes:
+        source = income["source"].strip().lower()
+        if source not in totals:
+            totals[source] = 0
+        amount = income["amount"]
+        totals[source] = totals[source] + amount
+    return totals
+
+
+
+def income_source_lines(data, month):
+    title = data_manager.month_name(month)
+    lines = ["INCOME BY SOURCE | " + title]
+    totals = income_source_totals(data, month)
+    if len(totals) == 0:
+        lines.append("No income recorded for this month.")
+        return lines
+    total = data_manager.total_received(data, month)
+    for source in sorted(totals):
+        amount = totals[source]
+        lines.append(source + ": " + data_manager.francs(amount))
+        if total > 0:
+            share = amount * 100 // total
+            lines.append(f"  Share of income: {share}% (rounded down)")
+    lines.append("TOTAL INCOME: " + data_manager.francs(total))
+    return lines
+
+
+
+def show_income_sources(data, month):
+    lines = income_source_lines(data, month)
+    for line in lines:
+        print(line)
+
+
+
+def csv_transaction_rows(data, month):
+    rows = monthly_transactions(data, month)
+    rows = sorted(rows, key=data_manager.expense_date)
+    result = []
+    for row in rows:
+        description = row["description"]
+        if description.lstrip().startswith(("=", "+", "-", "@")):
+            description = "'" + description
+        cents = row["amount"]
+        whole = cents // 100
+        fraction = cents % 100
+        amount = f"{whole}.{fraction:02d}"
+        result.append([row["date"], row["type"], row["id"], description, row["category"], amount])
+    return result
+
+
+
+def save_csv(data, month):
+    rows = csv_transaction_rows(data, month)
+    if len(rows) == 0:
+        print("No transactions to export for this month.")
+        return
+    filename = "transactions-" + month + ".csv"
+    path = data_manager.FOLDER / filename
+    try:
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            writer.writerow(["Date", "Type", "ID", "Description / Source", "Category", "Amount (CHF)"])
+            writer.writerows(rows)
+    except OSError as error:
+        print("Could not save CSV:", error)
+        return
+    print(f"Exported {len(rows)} transactions.")
+    print("Saved CSV: " + str(path))
