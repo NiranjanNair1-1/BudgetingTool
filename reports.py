@@ -333,3 +333,28 @@ def weekly_totals(data, month):
         else:
             week["expenses"] = week["expenses"] + amount
     return weeks
+
+
+
+def weekly_report_lines(data, month):
+    title = data_manager.month_name(month)
+    lines = ["WEEKLY REPORT | " + title, "Weeks are seven-day groups within this month."]
+    weeks = weekly_totals(data, month)
+    for number in range(len(weeks)):
+        week = weeks[number]
+        start = week["start"]
+        end = week["end"]
+        income = week["income"]
+        expenses = week["expenses"]
+        difference = income - expenses
+        lines.append(f"Week {number + 1} | Days {start}-{end}")
+        lines.append("  Income: " + data_manager.francs(income))
+        lines.append("  Expenses: " + data_manager.francs(expenses))
+        lines.append("  Income minus expenses: " + data_manager.francs(difference))
+    income = data_manager.total_received(data, month)
+    expenses = data_manager.total_spent(data, month)
+    lines.append("MONTH TOTAL")
+    lines.append("Income: " + data_manager.francs(income))
+    lines.append("Expenses: " + data_manager.francs(expenses))
+    lines.append("Remaining balance: " + data_manager.francs(income - expenses))
+    return lines
