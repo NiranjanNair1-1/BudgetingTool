@@ -306,3 +306,30 @@ def save_csv(data, month):
         return
     print(f"Exported {len(rows)} transactions.")
     print("Saved CSV: " + str(path))
+
+
+def weekly_totals(data, month):
+    year = int(month[:4])
+    number = int(month[5:])
+    days = monthrange(year, number)[1]
+    weeks = []
+    for start in range(1, days + 1, 7):
+        end = min(start + 6, days)
+        week = {
+            "start": start,
+            "end": end,
+            "income": 0,
+            "expenses": 0,
+       }
+        weeks.append(week)
+    rows = monthly_transactions(data, month)
+    for row in rows:
+        day = int(row["date"][-2:])
+        week_number = (day - 1) // 7
+        week = weeks[week_number]
+        amount = row["amount"]
+        if row["type"] == "Income":
+            week["income"] = week["income"] + amount
+        else:
+            week["expenses"] = week["expenses"] + amount
+    return weeks
