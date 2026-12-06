@@ -75,6 +75,8 @@ def show_menu(data, month):
     print("14 Update amount saved")
     print("15 Export transactions to CSV (Excel)")
     print("16 Income by source")
+    print("17 Weekly report")
+    print("18 Compare with previous month")
     print("0  Exit")
 
 
