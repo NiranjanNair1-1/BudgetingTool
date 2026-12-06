@@ -75,6 +75,8 @@ def show_menu(data, month):
     print("14 Update amount saved")
     print("15 Export transactions to CSV (Excel)")
     print("16 Income by source")
+    print("17 Weekly report")
+    print("18 Compare with previous month")
     print("0  Exit")
 
 
@@ -126,6 +128,12 @@ def main():
             reports.save_csv(data, month)
         elif choice == "16":
             reports.show_income_sources(data, month)
+        elif choice == "17":
+            for line in reports.weekly_report_lines(data, month):
+                print(line)
+        elif choice == "18":
+            for line in reports.comparison_lines(data, month):
+                print(line)
         else:
             print("Please choose a number from the menu.")
 
