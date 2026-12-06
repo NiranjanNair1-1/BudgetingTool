@@ -124,6 +124,9 @@ These boundaries help keep the project achievable within th ecourse timeframe wh
 1. **US-01:** As a user, I want to add an expense with amount so that I can track my spending.
 2. **US-02:** As a user, I want to add income (e.g. salary), so that I can see the money coming in.
 3. **US-03:** As a user, I want to add an expense with category and description, so that I can track my spending.
+10. **US-10:** As a user, I want to see all my transactions, sorted by date, so that I have an overview.
+11. **US-11:** As a user, I want to filter the list (only expenses, only income, one category), so that I find things quickly.
+12. **US-12:** As a user, I want a dashboard with income, expenses and balance for a month I choose, so that I know where I stand.
   
 
 **Andras User Stories:**
@@ -142,6 +145,7 @@ These boundaries help keep the project achievable within th ecourse timeframe wh
 
 **Stefano User Stories:**
 
-  10. **US-10:** As a user, I want to see all my transactions, sorted by date, so that I have an overview.
-  11. **US-11:** As a user, I want to filter the list (only expenses, only income, one category), so that I find things quickly.
-  12. **US-12:** As a user, I want a dashboard with income, expenses and balance for a month I choose, so that I know where I stand.
+  13. **US-13:** As a user, I want to see my total income from each source and its share of my monthly income, so that I know where my money comes from.
+  14. **US-14:** As a user, I want to export my monthly transactions to a CSV file that I can open in Excel, so that I can review my records outside the app.
+  15. **US-15:** As a user, I want to see my income and expenses in weekly groups within the selected month, so that I can understand how my spending changes throughout the month.
+  16. **US-16:** As a user, I want to compare my income, expenses, balance and category spending with the previous month, so that I can see what has changed.
